@@ -48,6 +48,7 @@ let currentState = STATE.IDLE;
 let mode = 'work';          // 'work' | 'break'
 let timeRemaining = 0;      // seconds
 let totalTime = 0;          // seconds (for progress calculation)
+let targetEnd = null;       // timestamp (ms) when timer should finish — avoids Chromium bg throttling
 let completedSessions = 0;
 let timerInterval = null;
 let currentSessionInRound = 0; // tracks position within long-break cycle
@@ -148,7 +149,8 @@ function startTimer() {
   if (currentState === STATE.RUNNING) return;
 
   if (currentState === STATE.PAUSED) {
-    // Resume
+    // Resume — recalculate target end from stored remaining time
+    targetEnd = Date.now() + timeRemaining * 1000;
     currentState = mode === 'work' ? STATE.WORKING : STATE.BREAK;
     startInterval();
     updateUIForState();
@@ -159,6 +161,7 @@ function startTimer() {
   mode = 'work';
   timeRemaining = settings.workDuration * 60;
   totalTime = timeRemaining;
+  targetEnd = Date.now() + timeRemaining * 1000;
   currentState = STATE.WORKING;
   startInterval();
   updateUIForState();
@@ -168,22 +171,33 @@ function pauseTimer() {
   if (currentState !== STATE.WORKING && currentState !== STATE.BREAK) return;
   clearInterval(timerInterval);
   timerInterval = null;
+  // Store actual remaining time based on timestamp, not the throttled counter
+  timeRemaining = Math.max(0, Math.round((targetEnd - Date.now()) / 1000));
   currentState = STATE.PAUSED;
+  updateDisplay();
+  updateRing(timeRemaining / totalTime);
   updateUIForState();
 }
 
 function startInterval() {
   clearInterval(timerInterval);
+  // Tick frequently (250ms) so the ring animates smoothly and the display
+  // corrects itself quickly when the window regains focus after being
+  // backgrounded.  Chromium throttles setInterval to ~1/min in the
+  // background, but we use wall-clock time so the timer is always accurate.
   timerInterval = setInterval(() => {
-    timeRemaining--;
+    const now = Date.now();
+    const remaining = Math.max(0, Math.round((targetEnd - now) / 1000));
+    timeRemaining = remaining;
 
     if (timeRemaining <= 0) {
       onTimerComplete();
+      return;
     }
 
     updateDisplay();
     updateRing(timeRemaining / totalTime);
-  }, 1000);
+  }, 250);
 }
 
 function onTimerComplete() {
@@ -223,6 +237,7 @@ function onTimerComplete() {
     sendNotification('🍅 番茄钟', '休息结束！开始新一轮工作吧～');
   }
 
+  targetEnd = Date.now() + timeRemaining * 1000;
   updateDisplay();
   updateRing(1);
   updateUIForState();
