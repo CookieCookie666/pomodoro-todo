@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+  <title>番茄钟 + 待办</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ========== Pomodoro Section ========== -->
+    <section class="pomodoro-section">
+      <div class="section-header">
+        <h2>🍅 番茄钟</h2>
+        <button id="settings-btn" class="icon-btn" title="设置">⚙</button>
+      </div>
+
+      <!-- Timer Ring -->
+      <div class="timer-container">
+        <svg class="progress-ring" viewBox="0 0 200 200">
+          <circle class="ring-bg" cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10"/>
+          <circle class="ring-progress" cx="100" cy="100" r="88" fill="none" stroke="#e74c3c" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="0"
+                  transform="rotate(-90 100 100)"/>
+        </svg>
+        <div class="timer-display">
+          <span id="timer-text" class="timer-text">25:00</span>
+          <span id="mode-label" class="mode-label">准备工作</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="timer-controls">
+        <button id="btn-start" class="btn btn-primary">▶ 开始</button>
+        <button id="btn-pause" class="btn btn-secondary" disabled>⏸ 暂停</button>
+        <button id="btn-reset" class="btn btn-icon-only" title="重置">↺</button>
+      </div>
+
+      <!-- Session Info -->
+      <div class="session-info">
+        <span id="status-dot" class="status-dot idle"></span>
+        <span id="status-text">就绪</span>
+        <span class="separator">·</span>
+        <span>完成 <strong id="session-count">0</strong> 轮</span>
+      </div>
+
+      <!-- Settings Panel (hidden by default) -->
+      <div id="settings-panel" class="settings-panel hidden">
+        <div class="setting-row">
+          <label>工作时长（分钟）</label>
+          <input type="number" id="work-duration" min="1" max="120" value="25">
+        </div>
+        <div class="setting-row">
+          <label>休息时长（分钟）</label>
+          <input type="number" id="break-duration" min="1" max="60" value="5">
+        </div>
+        <div class="setting-row">
+          <label>长休息时长（分钟）</label>
+          <input type="number" id="long-break-duration" min="5" max="60" value="15">
+        </div>
+        <div class="setting-row">
+          <label>几轮后长休息</label>
+          <input type="number" id="long-break-interval" min="2" max="10" value="4">
+        </div>
+        <button id="btn-save-settings" class="btn btn-primary btn-sm">保存设置</button>
+      </div>
+    </section>
+
+    <!-- ========== Divider ========== -->
+    <div class="divider"></div>
+
+    <!-- ========== Todo Section ========== -->
+    <section class="todo-section">
+      <div class="section-header">
+        <h2>📋 待办事项</h2>
+      </div>
+
+      <!-- Add Task Input -->
+      <div class="add-task-row">
+        <input type="text" id="task-input" class="task-input" placeholder="添加新任务..." maxlength="200">
+        <button id="btn-add-task" class="btn btn-primary btn-sm">+</button>
+      </div>
+
+      <!-- Task List -->
+      <ul id="task-list" class="task-list">
+        <!-- Tasks rendered dynamically -->
+      </ul>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state">
+        <span class="empty-icon">📝</span>
+        <p>还没有任务，添加一个开始吧！</p>
+      </div>
+
+      <!-- Footer -->
+      <div class="todo-footer">
+        <span id="task-count" class="task-count">共 0 项</span>
+        <button id="btn-clear-completed" class="btn btn-text">清除已完成</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="pomodoro.js"></script>
+  <script src="todo.js"></script>
+</body>
+</html>
